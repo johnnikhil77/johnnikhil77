@@ -1,38 +1,46 @@
 # John Nikhil
 
-I build agent systems whose outputs are checked by execution, not by eyeballing: test-time search and
-verifiable-reward RL over sandboxed code. Mumbai. <!-- add: degree, year, grad date -->
+Execution-verified agent systems, test-time search, and RLVR over sandboxed code.
 
----
+## Flagship work
 
-### Current work
+### [ak-swarm](https://github.com/johnnikhil77/ak-swarm)
 
-**[ak-swarm](https://github.com/johnnikhil77/ak-swarm)**: MCTS (PUCT) and Best-of-N search plus GRPO over a
-hardened Docker sandbox, for repairing code and optimising GPU kernels.
-- Two-stage reward-hacking defence: static AST/diff scan before execution, runtime re-checks after
-  (randomised inputs, alias/mutation detection, nonce-tagged results). Speedup only counts at 100% correctness.
-- Sandbox: `--network none`, read-only root, `cap-drop ALL`, uid 65534, pids/mem limits, `noexec` tmpfs.
-- GRPO from scratch: group-normalised advantages, clipped surrogate, k3 KL to the LoRA-disabled base.
-- Status: <!-- replace with ONE real number, e.g. "pass@8 on N tasks: X% → Y% after search, Qwen2.5-Coder-1.5B, 1×L4" -->
+PUCT MCTS and Best-of-N search plus GRPO, over a Docker sandbox, for repairing code and optimising GPU kernels.
+A candidate is rewarded only if it is fully correct, and only then for being faster.
 
-**[vaynex](https://github.com/johnnikhil77/vaynex)**: event → dependency graph → cascading-risk →
-LLM recommendation pipeline for infrastructure operators, with a human decision gate and an append-only audit
-trail. FastAPI modular monolith, PostgreSQL/Alembic, Next.js.
+- Two-stage reward-hacking defence. A static AST/diff scan rejects candidates before they run. Inside the
+  sandbox, the harness computes reference outputs and timings before importing the candidate, times it on inputs
+  it has never seen, re-checks the torch namespace after every call, and reports on a nonce-tagged channel.
+- Red-teamed with a checked-in hack zoo of 34 exploits and 20 honest solutions, re-run in CI: 18 exploits are
+  rejected before execution, 10 are stopped at runtime, 4 run but gain nothing, and 2 (a forged pytest summary
+  and overfitting to visible tests) are still paid and documented.
+- Sandbox: no network, read-only root, all capabilities dropped, uid 65534, memory/CPU/pids limits, `noexec`
+  tmpfs. Each control has an enforcement test that runs in real containers in CI.
+- GRPO written from the loss up: group-normalised advantages, clipped surrogate, k3 KL to the adapter-disabled
+  base model, gradient-checked in tests.
+- Status: infrastructure verified on CPU. CI runs 137 tests on Python 3.11 and 3.13 plus 11 in real
+  containers, `mypy --strict` and the hack zoo. No model-quality result yet: the only real-model run
+  (Qwen2.5-Coder-0.5B, 2 GRPO steps on CPU) had pass rate 0.
 
-<!-- Only add this block once there is code in the repo:
-**[<embodied-repo>](...)**: <one line, one number>
--->
+### [vaynex](https://github.com/johnnikhil77/vaynex)
 
-### How I build
+Decision-support API and operator console for public-infrastructure incidents: event, dependency graph,
+deterministic cascading-risk score, recommendation, human accept/reject, append-only audit log.
+FastAPI, PostgreSQL/PostGIS, Alembic, Redis, Next.js.
 
-- Untrusted code never runs in the orchestrator.
-- No number without the harness that produced it, checked into the repo.
-- Every README says what was **not** verified.
+- The optional LLM step is one call with a deterministic fallback; risk scores and recommendations do not
+  depend on it.
+- Status: prototype on seeded demo data. 77 backend tests, including integration tests against a migrated
+  PostGIS schema in CI. Never deployed or load-tested.
 
-### Writing
+## Engineering principles
 
-<!-- 1–2 posts. Strongest candidate: "Reward hacking I caught in a kernel-optimisation RL loop, and how". -->
+- Execution over heuristics: a candidate is judged by running it.
+- No metric without the checked-in evaluation harness that produced it.
+- Security boundaries must be tested, not just configured.
+- Every README documents what was not verified.
 
----
+## Links
 
-[portfolio](https://johnnikhil77.github.io/John-nikhil-portfolio/) · <!-- email --> · <!-- linkedin / x -->
+[Portfolio](https://johnnikhil77.github.io/John-nikhil-portfolio/)
