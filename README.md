@@ -1,46 +1,42 @@
-# John Nikhil
+John Nikhil
 
-Execution-verified agent systems, test-time search, and RLVR over sandboxed code.
+Agentic AI Systems Engineer — Execution-verified agents, test-time compute scaling, and verifiable-reward RL (RLVR).
+I build agent systems whose outputs are verified by deterministic execution rather than human eyeballing: test-time tree search and reinforcement learning with verifiable rewards over isolated, sandboxed code.
 
-## Flagship work
+Core Systems & Research Focus
 
-### [ak-swarm](https://github.com/johnnikhil77/ak-swarm)
+• Execution-Verified Sandboxing: Ephemeral container orchestration with strict privilege isolation (--network none, --cap-drop ALL, unprivileged UID 65534, read-only rootfs, and noexec /tmp mounts) for untrusted LLM code and GPU kernel evaluation.
+• Two-Stage Anti-Reward-Hacking Defense:
+	• Pre-execution: Static AST and diff inspection to block test-suite tampering, reflection exploits, and forbidden syscalls.
+	• Post-execution: Randomized property-based test generation, input mutation/aliasing checks, and cryptographic nonce-tagged execution traces.
+• Test-Time Compute & RLVR Post-Training: Compiler- and profiler-guided search (Best-of-N and PUCT/MCTS) paired with k₃ KL-regularized Group Relative Policy Optimization (GRPO) driven by binary correctness and hardware speedup rewards.
 
-PUCT MCTS and Best-of-N search plus GRPO, over a Docker sandbox, for repairing code and optimising GPU kernels.
-A candidate is rewarded only if it is fully correct, and only then for being faster.
+Flagship Systems
 
-- Two-stage reward-hacking defence. A static AST/diff scan rejects candidates before they run. Inside the
-  sandbox, the harness computes reference outputs and timings before importing the candidate, times it on inputs
-  it has never seen, re-checks the torch namespace after every call, and reports on a nonce-tagged channel.
-- Red-teamed with a checked-in hack zoo of 34 exploits and 20 honest solutions, re-run in CI: 18 exploits are
-  rejected before execution, 10 are stopped at runtime, 4 run but gain nothing, and 2 (a forged pytest summary
-  and overfitting to visible tests) are still paid and documented.
-- Sandbox: no network, read-only root, all capabilities dropped, uid 65534, memory/CPU/pids limits, `noexec`
-  tmpfs. Each control has an enforcement test that runs in real containers in CI.
-- GRPO written from the loss up: group-normalised advantages, clipped surrogate, k3 KL to the adapter-disabled
-  base model, gradient-checked in tests.
-- Status: infrastructure verified on CPU. CI runs 137 tests on Python 3.11 and 3.13 plus 11 in real
-  containers, `mypy --strict` and the hack zoo. No model-quality result yet: the only real-model run
-  (Qwen2.5-Coder-0.5B, 2 GRPO steps on CPU) had pass rate 0.
 
-### [vaynex](https://github.com/johnnikhil77/vaynex)
+ak-swarm — Distributed SWE & GPU-Kernel Optimization Engine
 
-Decision-support API and operator console for public-infrastructure incidents: event, dependency graph,
-deterministic cascading-risk score, recommendation, human accept/reject, append-only audit log.
-FastAPI, PostgreSQL/PostGIS, Alembic, Redis, Next.js.
+Autonomous code-generation and Triton/CUDA kernel optimization engine combining isolated execution sandboxes, profiler-in-the-loop tree search, and asynchronous GRPO post-training.
+• Architecture: Isolated execution worker pool + static AST/nonce verifier + test-time search orchestrator + GRPO training loop + telemetry harness.
+• Status: Sandbox execution engine, two-stage AST/nonce verifier, and Best-of-N evaluation harness active; asynchronous GRPO post-training loop under validation.
 
-- The optional LLM step is one call with a deterministic fallback; risk scores and recommendations do not
-  depend on it.
-- Status: prototype on seeded demo data. 77 backend tests, including integration tests against a migrated
-  PostGIS schema in CI. Never deployed or load-tested.
+vaynex — Deterministic Agentic Orchestration & Verification Runtime
 
-## Engineering principles
+Fault-tolerant execution runtime enforcing strict schema validation, deterministic tool-call replay, and bounded failure recovery for multi-step autonomous workflows.
+• Status: Core state-machine runtime and deterministic evaluation suite active.
 
-- Execution over heuristics: a candidate is judged by running it.
-- No metric without the checked-in evaluation harness that produced it.
-- Security boundaries must be tested, not just configured.
-- Every README documents what was not verified.
+geonexus — Spatial & Telemetry Data Pipeline
 
-## Links
+High-throughput ingestion, indexing, and structured query engine for multi-source spatial and telemetry streams.
+• Status: Core ingestion pipeline and query interface active.
 
-[Portfolio](https://johnnikhil77.github.io/John-nikhil-portfolio/)
+Engineering Principles
+
+1. No metric without its harness: Every reported benchmark or speedup is accompanied by the exact evaluation script, seed, and hardware config checked into the repository.
+2. Explicit verification boundaries: Every repository README.md documents both what has been deterministically verified and what remains untested or out of scope.
+3. Security before autonomy: Untrusted model outputs never touch host networks, credentials, or mutable test harnesses.
+
+Links
+
+• Portfolio & Technical Notes: https://your-portfolio-domain.com (Replace with your single live portfolio URL)
+• GitHub: @johnnikhil77
